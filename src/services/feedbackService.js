@@ -13,7 +13,7 @@ const feedbackService = {
   getFeedbackById: async (id) => {
     const feedback = feedbackModel.findById(id);
     if (!feedback) {
-      throw new AppError('Feedback not found', 404);
+      throw new AppError(`反馈信息不存在（ID: ${id}），请检查ID是否正确`, 404);
     }
     return feedback;
   },
@@ -21,16 +21,20 @@ const feedbackService = {
   deleteFeedback: async (id) => {
     const deletedFeedback = feedbackModel.delete(id);
     if (!deletedFeedback) {
-      throw new AppError('Feedback not found', 404);
+      throw new AppError(`删除失败，反馈信息不存在（ID: ${id}）`, 404);
     }
     return deletedFeedback;
   },
 
   markFeedbackAsProcessed: async (id) => {
-    const processedFeedback = feedbackModel.markAsProcessed(id);
-    if (!processedFeedback) {
-      throw new AppError('Feedback not found', 404);
+    const feedback = feedbackModel.findById(id);
+    if (!feedback) {
+      throw new AppError(`操作失败，反馈信息不存在（ID: ${id}）`, 404);
     }
+    if (feedback.isProcessed) {
+      throw new AppError(`该反馈已标记为已处理，无需重复操作（ID: ${id}）`, 400);
+    }
+    const processedFeedback = feedbackModel.markAsProcessed(id);
     return processedFeedback;
   }
 };
