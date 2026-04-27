@@ -8,7 +8,8 @@ const validate = (req, res, next) => {
       field: err.path,
       message: err.msg
     }));
-    throw new AppError('Validation failed', 400, formattedErrors);
+    const errorMessages = formattedErrors.map(e => `${e.field}: ${e.message}`).join('；');
+    throw new AppError(`参数验证失败：${errorMessages}`, 400, formattedErrors);
   }
   next();
 };
