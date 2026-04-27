@@ -27,10 +27,14 @@ const feedbackService = {
   },
 
   markFeedbackAsProcessed: async (id) => {
-    const processedFeedback = feedbackModel.markAsProcessed(id);
-    if (!processedFeedback) {
+    const feedback = feedbackModel.findById(id);
+    if (!feedback) {
       throw new AppError('Feedback not found', 404);
     }
+    if (feedback.isProcessed) {
+      throw new AppError('Feedback already processed', 400);
+    }
+    const processedFeedback = feedbackModel.markAsProcessed(id);
     return processedFeedback;
   }
 };
